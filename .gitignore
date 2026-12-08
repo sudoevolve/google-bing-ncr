@@ -19,3 +19,7 @@ __pycache__/
 
 # 本地测试残留
 .tmp/
+
+# 打包中间产物（zip 本身也不入库，用 tools/package.py 现生成）
+dist/extension/
+dist/_shot/

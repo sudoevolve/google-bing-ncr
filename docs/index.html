@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>无国界搜索 · Google / Bing 防区域跳转</title>
+<meta name="description" content="让 Google 始终停留在 google.com、Bing 始终停留在国际版，阻止按国家或地区自动跳转。" />
+<style>
+  :root { --ink:#16233a; --sub:#5a6b85; --line:#e3eaf4; --blue:#1a73e8; --blue-dark:#1558c0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: linear-gradient(180deg, #f2f7ff 0%, #fbfdff 320px, #ffffff 100%);
+    color: var(--ink);
+    font: 16px/1.7 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 780px; margin: 0 auto; padding: 72px 24px 88px; }
+  .head { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .head img { width: 64px; height: 64px; border-radius: 16px; }
+  h1 { font-size: 30px; margin: 0; letter-spacing: -0.3px; }
+  .head p { margin: 4px 0 0; color: var(--sub); font-size: 15px; }
+  .lead { font-size: 17px; color: #2c3a4f; margin: 0 0 32px; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 44px; }
+  .btn {
+    display: inline-block; padding: 11px 20px; border-radius: 9px; text-decoration: none;
+    font-size: 15px; font-weight: 500; border: 1px solid transparent;
+  }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-ghost { border-color: var(--line); color: var(--ink); background: #fff; }
+  .btn-ghost:hover { background: #f5f8fc; }
+  h2 { font-size: 18px; margin: 44px 0 12px; }
+  ul { padding-left: 22px; }
+  li { margin: 7px 0; color: #33404f; }
+  pre {
+    background: #f6f9fd; border: 1px solid var(--line); border-radius: 9px;
+    padding: 14px 16px; overflow-x: auto; font-size: 13.5px;
+    font-family: Consolas, "Courier New", monospace; color: #24313f;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--sub); font-weight: 500; width: 28%; }
+  .note {
+    background: #fff8ec; border: 1px solid #ffe2b8; border-radius: 9px;
+    padding: 14px 16px; margin: 22px 0; font-size: 15px; color: #6b4c13;
+  }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--sub); font-size: 14px; }
+  a { color: var(--blue); }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <img src="https://raw.githubusercontent.com/sudoevolve/google-bing-ncr/main/icons/icon128.png" alt="" />
+    <div>
+      <h1>无国界搜索</h1>
+      <p>No Country Redirect for Google &amp; Bing</p>
+    </div>
+  </div>
+
+  <p class="lead">
+    让 Google 始终停在 <strong>google.com</strong>、让 Bing 始终停在国际版 <strong>www.bing.com</strong>，
+    不再被按 IP 或地区自动跳到本地站。
+  </p>
+
+  <div class="btns">
+    <a class="btn btn-primary" href="https://github.com/sudoevolve/google-bing-ncr#readme">安装说明</a>
+    <a class="btn btn-ghost" href="https://github.com/sudoevolve/google-bing-ncr">源代码</a>
+    <a class="btn btn-ghost" href="./privacy.html">隐私政策</a>
+  </div>
+
+  <h2>它解决什么</h2>
+  <table>
+    <tr>
+      <th>Google</th>
+      <td>从大陆或香港访问 <code>google.com</code> 常被 302 到 <code>google.com.hk</code> 等本地域名。官方有 <code>/ncr</code> 端点，但没有图形入口，很多人不知道。</td>
+    </tr>
+    <tr>
+      <th>Bing</th>
+      <td>访问 <code>www.bing.com</code> 会被 302 到 <code>cn.bing.com</code>（中国特供版）。<strong>Bing 没有 ncr</strong>，只能靠 cookie 维持区域偏好。</td>
+    </tr>
+  </table>
+
+  <h2>安装</h2>
+  <p>需要 Node.js 18+，一行命令装好：</p>
+  <pre>curl -fsSL https://raw.githubusercontent.com/sudoevolve/google-bing-ncr/main/install.js -o ncr-install.js &amp;&amp; node ncr-install.js</pre>
+  <p>脚本会下载文件、写入本地目录、把路径放进剪贴板并打开扩展管理页。剩下三步必须手动完成：
+  开启开发者模式 → 加载已解压的扩展程序 → <code>Ctrl+V</code> 粘贴路径。</p>
+
+  <h2>三个开关</h2>
+  <ul>
+    <li><strong>Google 锁定 google.com</strong> —— 90 个地区域名全部弹回国际站，保留子域与查询参数</li>
+    <li><strong>Bing 锁定国际版</strong> —— <code>cn.bing.com</code> 弹回 <code>www.bing.com</code>，并维持 <code>_EDGE_CD</code> cookie</li>
+    <li><strong>附带英文语言偏好</strong> —— 向 Bing 发送 <code>Accept-Language: en-US</code>，界面会变英文</li>
+  </ul>
+
+  <div class="note">
+    <strong>需要说清楚的限制：</strong>本扩展改的是域名、cookie 和请求头，<strong>不改变你的出口 IP</strong>。
+    而 IP 是 Google、Bing 判定区域的第一依据，所以域名锁定后，搜索结果内容仍可能按 IP 做本地化。
+    它保证的是「域名永远正确」，不是「内容一定是国际版」。
+  </div>
+
+  <h2>隐私</h2>
+  <p>不收集、不上传、不共享任何数据。没有服务器、没有统计、没有第三方 SDK。
+  详见 <a href="./privacy.html">隐私政策</a>。</p>
+
+  <footer>
+    MIT License &nbsp;·&nbsp;
+    <a href="https://github.com/sudoevolve/google-bing-ncr">GitHub</a> &nbsp;·&nbsp;
+    <a href="https://github.com/sudoevolve/google-bing-ncr/issues">反馈问题</a>
+  </footer>
+</main>
+</body>
+</html>

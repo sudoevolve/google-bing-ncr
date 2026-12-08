@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>隐私政策 · 无国界搜索（Google / Bing 防区域跳转）</title>
+<style>
+  :root {
+    --ink: #1f2328;
+    --sub: #5b6673;
+    --line: #e6eaef;
+    --blue: #1a73e8;
+    --bg: #ffffff;
+    --chip: #f5f7fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 48px 24px 96px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.75 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 30px; line-height: 1.35; margin: 0 0 8px; letter-spacing: -0.2px; }
+  .meta { color: var(--sub); font-size: 14px; margin-bottom: 32px; }
+  h2 {
+    font-size: 19px;
+    margin: 40px 0 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  p, li { color: #303840; }
+  ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  code {
+    background: var(--chip);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 0.92em;
+    font-family: Consolas, "Courier New", monospace;
+  }
+  .lead {
+    background: #f0f7ff;
+    border-left: 3px solid var(--blue);
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 28px 0;
+  }
+  .lead strong { color: #0f4c9c; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--sub); font-weight: 500; width: 34%; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--sub); font-size: 14px; }
+  a { color: var(--blue); }
+  .en { color: var(--sub); font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>隐私政策</h1>
+  <div class="meta">无国界搜索 · Google / Bing 防区域跳转 &nbsp;|&nbsp; 生效日期：2026 年 12 月 8 日 &nbsp;|&nbsp; 版本 1.0.0</div>
+
+  <div class="lead">
+    <strong>一句话结论：本扩展不收集、不上传、不共享、不出售任何用户数据。</strong><br />
+    它没有服务器、没有统计代码、没有第三方 SDK，全部处理都在你的浏览器本地完成。
+  </div>
+
+  <h2>一、会接触到哪些信息，怎么处理</h2>
+  <p>扩展要完成「阻止域名跳转」这件事，绕不开下面三类信息。它们都只在你本机内存或浏览器存储中存在。</p>
+
+  <table>
+    <tr>
+      <th>你访问的网址</th>
+      <td>由浏览器内核在执行重定向规则时读取，扩展本身<strong>不读取页面内容、不记录访问历史、不做任何形式的回传</strong>。规则以声明式形式交由浏览器执行，扩展甚至不会逐条感知你打开了哪些页面。</td>
+    </tr>
+    <tr>
+      <th>三个功能开关</th>
+      <td>保存在 <code>chrome.storage.sync</code>。若你登录了浏览器账号，这三个布尔值会随浏览器自身设置一起同步到你的账号——这是浏览器提供的能力，不经过本扩展的任何服务。</td>
+    </tr>
+    <tr>
+      <th>Bing 的区域 cookie</th>
+      <td>扩展会读取并改写 <code>bing.com</code> 域下的 <code>_EDGE_CD</code>（写为 <code>m=en-US&amp;u=us</code>），目的是让你停留在国际版。该 cookie 只存在于你本机的浏览器中，不发送给除 bing.com 以外的任何一方。</td>
+    </tr>
+  </table>
+
+  <h2>二、网络请求</h2>
+  <p>扩展只在以下两种情况下发起网络请求，且都不携带用户数据：</p>
+  <ul>
+    <li><strong>安装时</strong>：静默访问一次 <code>https://www.google.com/ncr</code>，让 Google 记住「不要跳到国家站」。失败则跳过，不影响其它功能。</li>
+    <li><strong>你主动点按钮时</strong>：打开 <code>google.com/ncr</code> 或 <code>bing.com</code> 的对应页面。</li>
+  </ul>
+  <p>除此之外没有任何后台请求。没有埋点、没有崩溃上报、没有 A/B 实验、没有远程配置。</p>
+
+  <h2>三、权限用途</h2>
+  <table>
+    <tr><th><code>declarativeNetRequest</code></th><td>下发域名重定向规则。规则由浏览器内核执行，扩展不拦截、不读取请求内容。</td></tr>
+    <tr><th><code>cookies</code></th><td>读写 Bing 的 <code>_EDGE_CD</code>，把区域标记维持在国际版。</td></tr>
+    <tr><th><code>storage</code></th><td>保存上面三个开关的状态。</td></tr>
+    <tr><th>站点访问权限</th><td>仅限 Google 各国域名与 <code>bing.com</code>。未申请「读取所有网站数据」（<code>&lt;all_urls&gt;</code>）。</td></tr>
+  </table>
+
+  <h2>四、数据共享与出售</h2>
+  <p>没有。扩展不与任何第三方共享、转让或出售数据，也不将数据用于广告、画像、信用评估等任何用途。由于不存在服务端，技术上也不具备收集能力。</p>
+
+  <h2>五、数据留存与删除</h2>
+  <ul>
+    <li>卸载扩展即清除全部本地数据。</li>
+    <li>开关状态可在浏览器设置中清除扩展数据。</li>
+    <li>单条 cookie 可在浏览器开发者工具的 Application → Cookies 中删除；Bing 会自行重建。</li>
+  </ul>
+
+  <h2>六、未成年人</h2>
+  <p>本扩展不面向 13 岁以下儿童设计，也不会有意收集任何人的信息——因为它不收集信息。</p>
+
+  <h2>七、政策变更</h2>
+  <p>若未来功能调整导致数据处理方式变化，会先更新本页面并修改上方生效日期，重大变更会同时在项目仓库的 Release 说明中标注。</p>
+
+  <h2>八、联系方式</h2>
+  <p>问题、疑问或数据相关请求，请通过项目仓库的 Issues 提出：<br />
+  <a href="https://github.com/sudoevolve/google-bing-ncr/issues">github.com/sudoevolve/google-bing-ncr/issues</a></p>
+
+  <h2>English Summary</h2>
+  <p class="en">
+    This extension does not collect, transmit, share, or sell any user data. There is no backend server,
+    no analytics, and no third-party SDK. Redirection rules are executed locally by the browser's
+    declarativeNetRequest engine; the extension never reads page content or browsing history.
+    The only local state is three on/off toggles stored in <code>chrome.storage.sync</code> and the
+    <code>bing.com</code> cookie <code>_EDGE_CD</code>, which is set to <code>m=en-US&amp;u=us</code>
+    to keep Bing on its international edition. A single request to <code>google.com/ncr</code> is made
+    once at install time to persist Google's no-country-redirect preference; it carries no user data.
+  </p>
+
+  <footer>
+    无国界搜索 · No Country Redirect for Google &amp; Bing &nbsp;·&nbsp;
+    <a href="./index.html">项目首页</a> &nbsp;·&nbsp;
+    <a href="https://github.com/sudoevolve/google-bing-ncr">源代码</a>
+  </footer>
+</main>
+</body>
+</html>

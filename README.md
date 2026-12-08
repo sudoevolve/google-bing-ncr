@@ -171,13 +171,19 @@ google-bing-ncr/
 ├── popup.css
 ├── popup.js
 ├── icons/             # 16 / 48 / 128
+├── docs/              # GitHub Pages 站点（落地页 + 隐私政策）
+├── store/             # 商店提交材料（字段文案、权限理由、审核备注）
+├── dist/              # 构建产物：上架 zip 与商店素材，不入库
 └── tools/
-    ├── build.py       # 域名清单的唯一数据源，生成 manifest + domains.js
-    ├── make_icons.py  # 重新生成图标
-    └── verify.js      # 自检：结构 / 分组覆盖 / 替换结果
+    ├── build.py         # 域名清单的唯一数据源，生成 manifest + domains.js
+    ├── make_icons.py    # 重新生成图标
+    ├── package.py       # 生成上架 zip（只收运行文件）
+    ├── make_screenshots.py  # 渲染真实弹窗，生成 1280×800 截图与宣传图
+    └── verify.js        # 自检：结构 / 分组覆盖 / 替换结果
 ```
 
-`install.js` 里的 `FILES` 数组就是安装清单。新增或重命名扩展文件时，必须同步改这里，否则脚本装出来的目录会缺文件 —— 校验阶段会因 `manifest.json` 引用不到资源而失败暴露出来。
+`install.js` 里的 `FILES` 数组就是安装清单，`tools/package.py` 里另有一份相同的清单。
+新增或重命名扩展文件时两处都要改，否则装出来的目录或缺文件、或 zip 里混进不该有的东西。
 
 ### 增删要拦截的域名
 
@@ -209,3 +215,52 @@ node tools/verify.js
 会检查 manifest 结构、分组覆盖率、90 个域名的替换结果、仿冒域名不误伤、Bing 规则。
 
 注意：它用 Node 的 `RegExp` 做匹配校验，**无法**复现 Chrome RE2 的内存限制——正则体积问题只能靠运行时 `isRegexSupported` 兜底，这也是扩展里保留自适应降级的原因。
+
+---
+
+## 八、上架到浏览器商店
+
+### 一键生成材料
+
+```bash
+python tools/package.py          # 上架 zip + dist/extension/（只含 9 个运行文件）
+python tools/make_screenshots.py # 1280×800 截图 ×2 + 440×280 宣传图
+```
+
+截图的弹窗是用 headless Chrome 对真实 `popup.html` 渲染的，不是画的假界面；改了 UI 之后要重跑。
+
+产出：
+
+| 文件 | 用途 |
+| --- | --- |
+| `dist/google-bing-ncr-<版本>.zip` | 上传用安装包，`manifest.json` 在根目录 |
+| `dist/screenshots/01-ui-1280x800.png` | 商店截图（主界面） |
+| `dist/screenshots/02-how-it-works-1280x800.png` | 商店截图（工作原理） |
+| `dist/screenshots/promo-440x280.png` | 小宣传图 |
+
+### 提交字段
+
+名称、简短描述、详细描述、三条权限理由、数据使用披露、给审核员的备注，全部写在
+[`store/SUBMISSION.md`](store/SUBMISSION.md) 里，逐项复制即可。
+
+### 免费的三家
+
+| 商店 | 费用 | 代码改动 | 备注 |
+| --- | --- | --- | --- |
+| Edge Add-ons | 免费 | 无，同一份 zip | 微软自家产品，`_EDGE_CD` 说明要写清楚 |
+| Opera Add-ons | 免费 | 无 | 用户量小但审核快 |
+| Firefox AMO | 免费 | 需要改：`gecko.id`、`background.scripts` | Firefox 至今不支持 `service_worker`，必须签名 |
+
+Chrome Web Store 要一次性 5 美元（按账号计，不按扩展数），审核最严，但流量也全在那儿。
+Brave / Vivaldi / Arc 没有独立商店，直接读 Chrome 商店。
+
+### 隐私政策
+
+`docs/` 已经是一个可用的 GitHub Pages 站点。开启：仓库 Settings → Pages → Source 选
+`Deploy from a branch` → 分支 `main`、目录 `/docs`。之后隐私政策地址为
+`https://<用户名>.github.io/google-bing-ncr/privacy.html`，填到商店后台即可。
+
+### 一个上架前必须想清楚的事
+
+这个扩展改的是域名、cookie 与请求头，**改变不了出口 IP**；而 IP 才是 Google、Bing 判定区域的第一依据。
+所以商店描述里不要写成「访问国际版内容」——写「域名不被替换」才准确。文案口径不一致是这类工具被差评和退款的主因。
