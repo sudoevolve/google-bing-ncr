@@ -25,10 +25,64 @@ Bing 确实没有 `/ncr`。它的区域判定主要看三样东西：
 
 ## 二、安装
 
+### 方式 A：一行命令（推荐）
+
+需要 **Node.js 18+**。复制下面这条，粘进终端回车：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sudoevolve/google-bing-ncr/main/install.js -o ncr-install.js && node ncr-install.js
+```
+
+没装 `curl` 的话：浏览器打开 [install.js](https://raw.githubusercontent.com/sudoevolve/google-bing-ncr/main/install.js) → 右键另存为 `ncr-install.js` → 执行 `node ncr-install.js`。
+
+脚本做四件事：
+
+1. 按文件清单从仓库拉 9 个扩展文件（**不下载 zip**，所以不需要解压依赖，装出来也没有 `tools/`、README 这些杂物）
+2. 写入下面的固定目录，覆盖旧版本
+3. 解析 `manifest.json` 自检版本号，并统计域名覆盖数
+4. 把安装路径放进剪贴板，打开扩展管理页
+
+| 平台 | 安装目录 |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\GoogleBingNCR\extension` |
+| macOS | `~/Library/Application Support/GoogleBingNCR/extension` |
+| Linux | `~/.local/share/google-bing-ncr/extension` |
+
+跑完之后只剩 **3 次点击**：
+
+1. 扩展页右上角打开 **开发者模式**
+2. 点左上角 **加载已解压的扩展程序**
+3. 文件选择框里按 `Ctrl+V` 粘贴路径 → 回车（Mac 用 `Cmd+Shift+G` 再粘贴）
+
+**升级**也是同一条命令，重跑后在扩展卡片上点一下刷新图标。
+
+可选参数：
+
+```bash
+node ncr-install.js --dir "D:\ext\google-ncr"   # 换安装位置
+node ncr-install.js --ref v1.0.0               # 装指定 tag，默认 main
+node ncr-install.js --no-open                  # 不自动开浏览器
+node ncr-install.js --no-clipboard             # 不动剪贴板
+```
+
+> 脚本清理旧目录前会检查里面有没有 `manifest.json`，不是本扩展的目录会直接中止，不会误删。
+
+### 方式 B：手动
+
 1. 打开 `chrome://extensions/`（Edge 是 `edge://extensions/`）
 2. 右上角打开 **开发者模式**
 3. 点 **加载已解压的扩展程序**，选择本目录 `google-bing-ncr`
 4. 固定到工具栏
+
+### 为什么最后 3 步不能自动化
+
+不是脚本偷懒，是浏览器没给这条路：
+
+- `--load-extension` 只在**那一次启动**生效，之后从任务栏正常打开 Chrome 扩展就没了
+- `ExtensionInstallForcelist` 要求扩展来自应用商店，或自带 `update_url` 的 CRX 包
+- 走企业策略强推要么需要管理员权限，要么会污染用户配置，为了装一个扩展不值得
+
+所以脚本把"下载 + 去哪找路径 + 打开页面"这些真正的麻烦事做掉了，留下必须人工确认的那一下。
 
 首次安装后建议点一次弹窗里的 **「打开 Google NCR 固定页」**，这一步是写 Google 持久标记，只做一次即可。
 
@@ -109,6 +163,7 @@ Bing 确实没有 `/ncr`。它的区域判定主要看三样东西：
 
 ```
 google-bing-ncr/
+├── install.js         # 安装脚本：拉取文件 → 落地 → 复制路径 → 开扩展页
 ├── manifest.json      # 由 tools/build.py 生成，勿手改
 ├── domains.js         # 由 tools/build.py 生成，勿手改
 ├── background.js      # Service Worker：规则下发 + cookie 维护
@@ -118,8 +173,11 @@ google-bing-ncr/
 ├── icons/             # 16 / 48 / 128
 └── tools/
     ├── build.py       # 域名清单的唯一数据源，生成 manifest + domains.js
-    └── make_icons.py  # 重新生成图标
+    ├── make_icons.py  # 重新生成图标
+    └── verify.js      # 自检：结构 / 分组覆盖 / 替换结果
 ```
+
+`install.js` 里的 `FILES` 数组就是安装清单。新增或重命名扩展文件时，必须同步改这里，否则脚本装出来的目录会缺文件 —— 校验阶段会因 `manifest.json` 引用不到资源而失败暴露出来。
 
 ### 增删要拦截的域名
 
