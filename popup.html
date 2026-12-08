@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="hero">
+    <img class="logo" src="icons/icon48.png" alt="" />
+    <div class="hero-text">
+      <h1>无国界搜索</h1>
+      <p>阻断 Google / Bing 按国家自动跳转</p>
+    </div>
+  </header>
+
+  <main class="list">
+    <label class="row">
+      <div class="text">
+        <span class="title">Google 锁定 google.com</span>
+        <span class="desc">google.com.hk / .tw / .jp 等一律弹回国际站</span>
+      </div>
+      <input type="checkbox" id="opt-google" class="switch" />
+    </label>
+
+    <label class="row">
+      <div class="text">
+        <span class="title">Bing 锁定国际版</span>
+        <span class="desc">cn.bing.com 强制回到 www.bing.com</span>
+      </div>
+      <input type="checkbox" id="opt-bing" class="switch" />
+    </label>
+
+    <label class="row nested">
+      <div class="text">
+        <span class="title">附带英文语言偏好</span>
+        <span class="desc">向 Bing 发送 en-US 请求头，界面可能变英文</span>
+      </div>
+      <input type="checkbox" id="opt-bing-en" class="switch" />
+    </label>
+  </main>
+
+  <div class="actions">
+    <button id="btn-ncr" class="primary">打开 Google NCR 固定页</button>
+    <button id="btn-bing" class="ghost">Bing 国际版</button>
+  </div>
+
+  <p class="hint">
+    若 Google 仍偶尔跳回本地站，点一次「NCR 固定页」即可写入持久标记。
+  </p>
+
+  <footer>
+    <span class="dot" id="dot"></span>
+    <span id="status">正在读取状态…</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
