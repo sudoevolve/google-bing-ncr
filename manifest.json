@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "无国界搜索 · Google / Bing 防区域跳转",
-  "short_name": "No Country Redirect",
+  "short_name": "无国界搜索",
   "version": "1.0.0",
   "description": "阻止 Google 跳转到本地域名（等效 ncr）、阻止 Bing 跳转到 cn.bing.com，始终停留在 google.com 与国际版 bing.com。",
   "minimum_chrome_version": "101",

@@ -40,10 +40,14 @@ def main() -> int:
     version = manifest["version"]
     name = f"google-bing-ncr-{version}"
 
-    # 清空 dist，避免上一次的包混进来
-    if DIST.exists():
-        shutil.rmtree(DIST)
+    # 只清理本脚本自己的产物。
+    # 不能 rmtree 整个 dist —— dist/screenshots 是 make_screenshots.py 的输出，
+    # 一并删掉会让已经做完的商店素材凭空消失。
     ext_dir = DIST / "extension"
+    if ext_dir.exists():
+        shutil.rmtree(ext_dir)
+    for old in DIST.glob("google-bing-ncr-*.zip"):
+        old.unlink()
     ext_dir.mkdir(parents=True)
 
     missing = []

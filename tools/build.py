@@ -54,7 +54,9 @@ HOST_PERMISSIONS = (
 MANIFEST = {
     "manifest_version": 3,
     "name": "无国界搜索 · Google / Bing 防区域跳转",
-    "short_name": "No Country Redirect",
+    # 图标下方的窄空间用短名；Edge 校验器限制 12 字符，超了会报
+    # short_name has exceeded the maximum length of 12
+    "short_name": "无国界搜索",
     "version": "1.0.0",
     "description": (
         "阻止 Google 跳转到本地域名（等效 ncr）、阻止 Bing 跳转到 cn.bing.com，"
@@ -95,8 +97,34 @@ const BING_GLOBAL_HOST = "www.bing.com";
 """
 
 
+# 商店（Chrome / Edge）对 manifest 文本字段的硬性上限，单位是字符数。
+# 这些限制只在提交时由商店校验器检查，本地不校验就会像 short_name 那样，
+# 打完包上传才被打回来。所以在这里前置拦截。
+FIELD_LIMITS = {
+    "name": 45,
+    "short_name": 12,
+    "description": 132,
+}
+
+
+def validate_manifest(manifest: dict) -> None:
+    """在写盘前校验字段长度，避免产物被商店校验器拒绝。"""
+    problems = []
+    for key, limit in FIELD_LIMITS.items():
+        value = manifest.get(key, "")
+        if len(value) > limit:
+            problems.append(
+                "  %s 长度 %d，超过上限 %d：%s" % (key, len(value), limit, value)
+            )
+    if problems:
+        raise SystemExit("manifest 字段长度不合规：\n" + "\n".join(problems))
+
+
 def main() -> None:
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    # 0) 先校验，不合规就不产出任何文件
+    validate_manifest(MANIFEST)
 
     # 1) domains.js
     js_lines = json.dumps(GOOGLE_CC, ensure_ascii=False, indent=2)

@@ -39,6 +39,15 @@ try {
 ok(mf.manifest_version === 3, 'manifest_version 为 3');
 ok(!!mf.background && mf.background.service_worker === 'background.js', 'service_worker 指向 background.js');
 ok(!!mf.action && mf.action.default_popup === 'popup.html', 'popup 已配置');
+
+// 商店校验器的字段长度上限。这些限制本地不测就会打完包上传才被打回，
+// short_name 曾在 Edge 上因 20 > 12 字符被拒。
+const LIMITS = { name: 45, short_name: 12, description: 132 };
+for (const [key, limit] of Object.entries(LIMITS)) {
+  const len = String(mf[key] || '').length;
+  ok(len > 0 && len <= limit, key + ' 长度 ' + len + ' ≤ ' + limit + '：' + mf[key]);
+}
+
 ok((mf.permissions || []).includes('declarativeNetRequest'), '含 declarativeNetRequest 权限');
 ok((mf.permissions || []).includes('cookies'), '含 cookies 权限');
 ok(!(mf.host_permissions || []).includes('<all_urls>'), '未申请 <all_urls>（权限最小化）');
